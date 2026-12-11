@@ -1,27 +1,27 @@
 # Live evaluation — predictions vs actuals
 
-Generated 2026-12-10T07:36:25+00:00. Window: flights departed in the last 7 days; per flight, the last prediction written before its actual departure. Matured predictions: **2977**.
+Generated 2026-12-11T09:12:33+00:00. Window: flights departed in the last 7 days; per flight, the last prediction written before its actual departure. Matured predictions: **2768**.
 
-Dates 2026-12-03..2026-12-10; observed P(delay > 15) = 0.2442; median lead time between last score and departure = 354.4 min.
+Dates 2026-12-04..2026-12-11; observed P(delay > 15) = 0.2533; median lead time between last score and departure = 302.5 min.
 
 | predictor | AUC | Brier | log loss | MAE (min) |
 |---|---|---|---|---|
-| model | 0.7034 | 0.1654 | 0.5091 | 15.307 |
-| baseline_airline_hour | 0.614 | 0.1793 | 0.5437 | 17.163 |
-| naive_rate | 0.5 | 0.1846 | 0.5559 | 14.731 |
+| model | 0.7065 | 0.1708 | 0.5207 | 16.123 |
+| baseline_airline_hour | 0.618 | 0.1833 | 0.5516 | 17.544 |
+| naive_rate | 0.5 | 0.1891 | 0.5659 | 15.305 |
 
-Coverage: **2977 of 3251** departures in the window (91.6%) carry a prediction written before they left; the rest were never scored in time and are excluded. They are not a random sample — a flight the cron misses is usually one that departed shortly after being scheduled — so the observed late rate above is the rate among *scored* flights, a little higher than the airport's.
+Coverage: **2768 of 3082** departures in the window (89.8%) carry a prediction written before they left; the rest were never scored in time and are excluded. They are not a random sample — a flight the cron misses is usually one that departed shortly after being scheduled — so the observed late rate above is the rate among *scored* flights, a little higher than the airport's.
 
 ## Model minus airline × hour baseline
 
-Paired bootstrap, 2,000 resamples over the 2977 matured flights.
+Paired bootstrap, 2,000 resamples over the 2768 matured flights.
 
 | metric | delta | 95 % CI | separable from noise? |
 |---|---:|---|---|
-| auc | +0.0894 | [+0.0662, +0.1133] | **yes** |
-| brier | -0.0139 | [-0.0194, -0.0083] | **yes** |
-| logloss | -0.0346 | [-0.0478, -0.0207] | **yes** |
-| mae | -1.86 | [-2.1840, -1.5280] | **yes** |
+| auc | +0.0885 | [+0.0643, +0.1125] | **yes** |
+| brier | -0.0125 | [-0.0187, -0.0065] | **yes** |
+| logloss | -0.0309 | [-0.0452, -0.0164] | **yes** |
+| mae | -1.42 | [-1.7777, -1.0500] | **yes** |
 
 The model is separably better on: auc, brier, logloss, mae. A metric whose CI straddles 0 is a margin this window cannot distinguish from luck — it is reported, not claimed.
 
@@ -29,26 +29,26 @@ The model is separably better on: auc, brier, logloss, mae. A metric whose CI st
 
 | date | n | delayed > 15 | model AUC | baseline AUC | model Brier | model MAE | baseline MAE |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12-03 † | 166 | 0.2410 | 0.6543 | 0.6562 | 0.1679 | 18.7 | 19.6 |
-| 2026-12-04 | 439 | 0.1663 | 0.6591 | 0.6186 | 0.1445 | 13.9 | 15.7 |
+| 2026-12-04 † | 137 | 0.2920 | 0.6879 | 0.6457 | 0.1916 | 17.0 | 19.5 |
 | 2026-12-05 | 435 | 0.1241 | 0.6881 | 0.6751 | 0.1157 | 10.6 | 13.8 |
 | 2026-12-06 | 447 | 0.1588 | 0.6681 | 0.6272 | 0.1260 | 11.6 | 15.2 |
 | 2026-12-07 | 434 | 0.1935 | 0.6271 | 0.5844 | 0.1494 | 13.8 | 17.6 |
 | 2026-12-08 | 422 | 0.2441 | 0.5956 | 0.6067 | 0.1915 | 15.8 | 16.8 |
 | 2026-12-09 | 430 | 0.5442 | 0.6770 | 0.6624 | 0.2434 | 26.2 | 25.2 |
-| 2026-12-10 † | 204 | 0.3333 | 0.6347 | 0.6055 | 0.2157 | 13.1 | 12.8 |
+| 2026-12-10 | 425 | 0.2471 | 0.6097 | 0.6187 | 0.1950 | 18.8 | 16.4 |
+| 2026-12-11 *† | 38 | 0.2632 | 0.7607 | 0.7357 | 0.1734 | 15.5 | 15.7 |
 
-`†` = partial day (the rolling window starts and ends part-way through a day).
+`*` = thin day (< 100 flights — AUC standard error is large, treat as noise). `†` = partial day (the rolling window starts and ends part-way through a day).
 
 ## By forecast horizon (minutes between the last score and the **scheduled** departure)
 
 | horizon | n | delayed > 15 | model AUC | baseline AUC | model MAE |
 |---|---:|---:|---:|---:|---:|
-| after STD * | 64 | 0.8125 | 0.6923 | 0.4599 | 48.0 |
-| < 30 min | 142 | 0.2113 | 0.7440 | 0.6122 | 10.4 |
-| 30–120 min | 443 | 0.2212 | 0.7059 | 0.6044 | 14.3 |
-| 2–12 h | 1907 | 0.2470 | 0.7055 | 0.6125 | 14.5 |
-| > 12 h | 421 | 0.1805 | 0.6466 | 0.6534 | 16.7 |
+| after STD * | 66 | 0.8030 | 0.6865 | 0.4325 | 50.3 |
+| < 30 min | 142 | 0.2324 | 0.7442 | 0.6008 | 11.1 |
+| 30–120 min | 467 | 0.2184 | 0.7001 | 0.6045 | 14.7 |
+| 2–12 h | 1933 | 0.2509 | 0.7014 | 0.6163 | 15.7 |
+| > 12 h | 160 | 0.1750 | 0.7094 | 0.6982 | 16.0 |
 
 `*` = thin bucket (< 100 flights — AUC standard error is large, treat as noise). The horizon is measured against the *timetable*, not the actual departure: `actual_ts - scored_at` would be a function of the delay itself (a flight is only ever scored 6 h before it leaves because it left 6 h late), so bucketing on it would stratify by the outcome. `after STD` = the last score was written after the scheduled time, i.e. the flight was already visibly running late.
 
@@ -56,14 +56,14 @@ The model is separably better on: auc, brier, logloss, mae. A metric whose CI st
 
 | bin | n | pred_mean | obs_rate |
 |---|---:|---:|---:|
-| 0.0-0.1 | 329 | 0.072 | 0.100 |
-| 0.1-0.2 | 807 | 0.149 | 0.149 |
-| 0.2-0.3 | 741 | 0.249 | 0.186 |
-| 0.3-0.4 | 519 | 0.344 | 0.289 |
-| 0.4-0.5 | 240 | 0.443 | 0.333 |
-| 0.5-0.6 | 74 | 0.540 | 0.378 |
-| 0.6-0.7 | 59 | 0.648 | 0.712 |
-| 0.7-0.8 | 108 | 0.755 | 0.556 |
+| 0.0-0.1 | 289 | 0.071 | 0.104 |
+| 0.1-0.2 | 709 | 0.149 | 0.141 |
+| 0.2-0.3 | 639 | 0.249 | 0.194 |
+| 0.3-0.4 | 484 | 0.346 | 0.306 |
+| 0.4-0.5 | 273 | 0.445 | 0.300 |
+| 0.5-0.6 | 96 | 0.539 | 0.385 |
+| 0.6-0.7 | 66 | 0.650 | 0.667 |
+| 0.7-0.8 | 112 | 0.755 | 0.536 |
 | 0.8-0.9 | 100 | 0.835 | 0.760 |
 
 ## Most confident correct calls
@@ -76,7 +76,7 @@ The model is separably better on: auc, brier, logloss, mae. A metric whose CI st
 | CX 520 | 2026-12-09 | CPA | NRT | 0.87 | 48.5 | 157 min |
 | CX 111 | 2026-12-09 | CPA | SYD | 0.87 | 49.6 | 21 min |
 
-That table is picked *after* the fact — it can only ever contain wins. The honest counterpart: of **all 208 calls published at P ≥ 70%**, 136 were actually more than 15 minutes late (65%).
+That table is picked *after* the fact — it can only ever contain wins. The honest counterpart: of **all 213 calls published at P ≥ 70%**, 136 were actually more than 15 minutes late (64%).
 
 ## Biggest misses
 
@@ -92,8 +92,8 @@ That table is picked *after* the fact — it can only ever contain wins. The hon
 
 | model_version | n | AUC | Brier | log loss | MAE (min) | first scored | last scored |
 |---|---:|---:|---:|---:|---:|---|---|
-| e2c2178@2026-11-22T11:25:36+00:00 | 2977 | 0.7034 | 0.1654 | 0.5091 | 15.3 | 2026-12-01T16:48:38+00:00 | 2026-12-09T14:09:58+00:00 |
+| e2c2178@2026-11-22T11:25:36+00:00 | 2768 | 0.7065 | 0.1708 | 0.5207 | 16.1 | 2026-12-03T16:44:04+00:00 | 2026-12-10T05:07:43+00:00 |
 
 Live confirmation that a newer model version is actually better takes weeks to accrue at this cron cadence — a version with few matured predictions here is not yet evidence either way.
 
-Model versions in window: {'e2c2178@2026-11-22T11:25:36+00:00': 2977}
+Model versions in window: {'e2c2178@2026-11-22T11:25:36+00:00': 2768}
