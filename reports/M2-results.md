@@ -1,15 +1,15 @@
 # M2 results — baselines vs XGBoost, time-based split
 
-Generated 2026-11-22T11:25:36+00:00 from `data/features.parquet` (81645 rows incl. cancelled; 80940 departed rows with labels used for modelling; git `e2c2178`).
+Generated 2026-12-13T17:42:08+00:00 from `data/features.parquet` (90603 rows incl. cancelled; 89869 departed rows with labels used for modelling; git `be592e0`).
 
 ## Split (by date, no shuffling)
 
 |       | date_min   | date_max   |   n_rows |   n_dates |   delayed15_rate |   inbound_known_rate |
 |:------|:-----------|:-----------|---------:|----------:|-----------------:|---------------------:|
-| train | 2026-05-16 | 2026-09-26 |    56802 |       134 |           0.2644 |               0.2526 |
-| val   | 2026-09-27 | 2026-10-10 |     6241 |        14 |           0.1836 |               0.2685 |
-| test  | 2026-10-25 | 2026-11-22 |    11878 |        29 |           0.148  |               0.2788 |
-| cal   | 2026-10-11 | 2026-10-24 |     6019 |        14 |           0.1538 |               0.2637 |
+| train | 2026-05-16 | 2026-10-10 |    63043 |       148 |           0.2564 |               0.2536 |
+| val   | 2026-10-11 | 2026-10-26 |     6888 |        16 |           0.1552 |               0.2719 |
+| test  | 2026-11-12 | 2026-12-13 |    13378 |        32 |           0.193  |               0.2684 |
+| cal   | 2026-10-27 | 2026-11-11 |     6560 |        16 |           0.1332 |               0.2855 |
 
 ## Metrics (classification: P(delay > 15 min); regression: delay minutes)
 
@@ -17,88 +17,87 @@ Baseline A = train global rate / mean. Baseline B = airline x scheduled-hour mea
 
 |                       |      auc |   logloss |    brier |    mae |
 |:----------------------|---------:|----------:|---------:|-------:|
-| A_global (val)        |   0.5    |    0.495  |   0.1564 | 17.799 |
-| B_airline_hour (val)  |   0.6485 |    0.4781 |   0.1501 | 17.145 |
-| A_global (test)       |   0.5    |    0.4585 |   0.1396 | 15.793 |
-| B_airline_hour (test) |   0.6142 |    0.4491 |   0.1379 | 15.564 |
-| median_train (test)   | nan      |  nan      | nan      | 11.537 |
-| XGB (val)             |   0.7138 |    0.4327 |   0.1366 | 12.694 |
-| XGB (test)            |   0.6857 |    0.3933 |   0.1191 | 10.96  |
-| XGB_calibrated (test) |   0.6857 |    0.3908 |   0.1181 | 10.96  |
+| A_global (val)        |   0.5    |    0.4615 |   0.1414 | 16.43  |
+| B_airline_hour (val)  |   0.6702 |    0.4431 |   0.1343 | 15.77  |
+| A_global (test)       |   0.5    |    0.5018 |   0.1598 | 16.043 |
+| B_airline_hour (test) |   0.6081 |    0.5001 |   0.1573 | 15.886 |
+| median_train (test)   | nan      |  nan      | nan      | 12.89  |
+| XGB (val)             |   0.7245 |    0.388  |   0.1189 | 11.238 |
+| XGB (test)            |   0.6986 |    0.4555 |   0.1442 | 12.897 |
+| XGB_calibrated (test) |   0.6986 |    0.4498 |   0.1418 | 12.897 |
 
 ## Calibration on test (10 equal-width probability bins) — served, after the `platt` calibrator
 
 |         |    n |   pred_mean |   obs_rate |
 |:--------|-----:|------------:|-----------:|
-| 0.0-0.1 | 4337 |       0.062 |      0.069 |
-| 0.1-0.2 | 4391 |       0.144 |      0.141 |
-| 0.2-0.3 | 2020 |       0.241 |      0.216 |
-| 0.3-0.4 |  742 |       0.342 |      0.296 |
-| 0.4-0.5 |  229 |       0.439 |      0.428 |
-| 0.5-0.6 |  101 |       0.543 |      0.446 |
-| 0.6-0.7 |   36 |       0.64  |      0.611 |
-| 0.7-0.8 |   14 |       0.741 |      0.857 |
-| 0.8-0.9 |    7 |       0.83  |      0.571 |
-| 0.9-1.0 |    1 |       0.902 |      1     |
+| 0.0-0.1 | 3190 |       0.065 |      0.083 |
+| 0.1-0.2 | 4476 |       0.148 |      0.141 |
+| 0.2-0.3 | 2974 |       0.245 |      0.211 |
+| 0.3-0.4 | 1358 |       0.344 |      0.289 |
+| 0.4-0.5 |  698 |       0.444 |      0.405 |
+| 0.5-0.6 |  393 |       0.549 |      0.514 |
+| 0.6-0.7 |  205 |       0.643 |      0.6   |
+| 0.7-0.8 |   65 |       0.738 |      0.662 |
+| 0.8-0.9 |   18 |       0.829 |      0.833 |
+| 0.9-1.0 |    1 |       0.914 |      1     |
 
 ## Reliability of the raw model on test (before calibration)
 
 |         |    n |   pred_mean |   obs_rate |
 |:--------|-----:|------------:|-----------:|
-| 0.0-0.1 | 3340 |       0.067 |      0.063 |
-| 0.1-0.2 | 4481 |       0.146 |      0.126 |
-| 0.2-0.3 | 2536 |       0.242 |      0.189 |
-| 0.3-0.4 |  995 |       0.342 |      0.28  |
-| 0.4-0.5 |  336 |       0.438 |      0.372 |
-| 0.5-0.6 |  122 |       0.546 |      0.418 |
-| 0.6-0.7 |   45 |       0.641 |      0.644 |
-| 0.7-0.8 |   15 |       0.743 |      0.867 |
-| 0.8-0.9 |    8 |       0.838 |      0.625 |
+| 0.0-0.1 | 2553 |       0.067 |      0.078 |
+| 0.1-0.2 | 4093 |       0.15  |      0.129 |
+| 0.2-0.3 | 3061 |       0.247 |      0.189 |
+| 0.3-0.4 | 1781 |       0.343 |      0.254 |
+| 0.4-0.5 |  910 |       0.446 |      0.347 |
+| 0.5-0.6 |  481 |       0.544 |      0.457 |
+| 0.6-0.7 |  336 |       0.643 |      0.539 |
+| 0.7-0.8 |  127 |       0.74  |      0.622 |
+| 0.8-0.9 |   34 |       0.838 |      0.824 |
+| 0.9-1.0 |    2 |       0.927 |      1     |
 
-Calibrator fitted on the date-ordered calibration fold (2026-10-11..2026-10-24, 6019 rows; train < early-stop fold < calibration fold < test). Method chosen by blocked 4-fold out-of-fold log loss on that fold (identity 0.38759, platt 0.38725, isotonic 0.38995) -> **platt**. Served probabilities (`hkia.predict`) are calibrated; SHAP attributions stay on the raw booster. Test before -> after: {'auc': 0.6857, 'logloss': 0.3933, 'brier': 0.1191, 'mae': 10.96} -> {'auc': 0.6857, 'logloss': 0.3908, 'brier': 0.1181, 'mae': 10.96}.
+Calibrator fitted on the date-ordered calibration fold (2026-10-27..2026-11-11, 6560 rows; train < early-stop fold < calibration fold < test). Method chosen by blocked 4-fold out-of-fold log loss on that fold (identity 0.36314, platt 0.3624, isotonic 0.36433) -> **platt**. Served probabilities (`hkia.predict`) are calibrated; SHAP attributions stay on the raw booster. Test before -> after: {'auc': 0.6986, 'logloss': 0.4555, 'brier': 0.1442, 'mae': 12.897} -> {'auc': 0.6986, 'logloss': 0.4498, 'brier': 0.1418, 'mae': 12.897}.
 
 ## Feature importance (top 15 by gain) and permutation check on test (3 repeats)
 
 |                            |   clf gain |   reg gain |   clf perm dAUC |   reg perm dMAE |
 |:---------------------------|-----------:|-----------:|----------------:|----------------:|
-| airline                    |       19.6 |     1839   |          0.0471 |          0.682  |
-| airline_prevday_mean_delay |       25.8 |     2278.3 |          0.0262 |          0.1249 |
-| airline_prevday_n          |            |            |          0.0018 |          0.0168 |
-| airline_sameday_mean_delay |            |            |          0.0039 |          0.0257 |
-| airline_sameday_n          |            |            |          0.0008 |          0.0283 |
-| airport_sameday_mean_delay |       24.4 |     1870.9 |          0.0025 |                 |
-| airport_sameday_n          |            |            |          0.0009 |          0.2733 |
-| ceiling_ft                 |            |     2284.9 |                 |                 |
-| cong_pm30                  |            |            |                 |          0.0241 |
-| cong_pm60                  |            |            |                 |          0.0279 |
-| dest                       |       15.2 |     1339.1 |          0.0362 |          0.3753 |
-| dest_region                |            |            |                 |          0.0398 |
-| inbound_actual_slack_min   |            |            |                 |          0.0157 |
-| inbound_known              |       23.4 |            |                 |                 |
-| inbound_lateness_min       |       32.5 |     1713.8 |          0.0123 |          0.0503 |
-| inbound_sched_slack_min    |       23.1 |     1290.1 |          0.0036 |          0.0221 |
-| msn_signal                 |       21.5 |     1652.3 |                 |                 |
-| sched_hour                 |       19.1 |     1690.3 |          0.0018 |          0.0175 |
-| sched_minute_of_day        |       18.1 |     1481.8 |          0.0113 |          0.3429 |
-| tc_signal                  |       31.6 |     3569.3 |                 |                 |
-| temp_c                     |       19.7 |     1958.3 |          0.0009 |                 |
-| visib_sm                   |       21.7 |     1595.9 |                 |                 |
-| wdir                       |            |            |          0.0017 |                 |
-| wx_rain                    |      199.5 |    11257.7 |          0.0022 |                 |
-| wx_ts                      |       45   |     4341.9 |                 |                 |
+| airline                    |       18.8 |     1543.2 |          0.0332 |          0.5874 |
+| airline_prevday_mean_delay |       22.8 |     1723.4 |          0.0144 |          0.1274 |
+| airline_sameday_mean_delay |            |            |          0.0021 |                 |
+| airline_sameday_n          |            |            |          0.0013 |          0.057  |
+| airport_sameday_mean_delay |       20.7 |     1446.6 |          0.0088 |          0.0697 |
+| airport_sameday_n          |            |            |          0.0036 |          0.473  |
+| ceiling_ft                 |            |     1763.8 |                 |                 |
+| cong_pm30                  |            |            |                 |          0.0375 |
+| cong_pm60                  |            |            |                 |          0.0517 |
+| dest                       |       14.3 |     1153   |          0.0244 |          0.3104 |
+| dest_region                |            |            |          0.0053 |          0.079  |
+| dewp_c                     |            |            |          0.0015 |          0.0267 |
+| inbound_lateness_min       |       30   |     1389.4 |          0.0104 |          0.0629 |
+| inbound_sched_slack_min    |       15.8 |     1096.3 |          0.0024 |          0.0365 |
+| msn_signal                 |       18.3 |     1779.5 |                 |                 |
+| sched_dow                  |       12   |            |                 |                 |
+| sched_hour                 |       19.6 |     1315.5 |                 |          0.0478 |
+| sched_minute_of_day        |       16.9 |     1251.1 |          0.0114 |          0.3362 |
+| tc_signal                  |       28.9 |     3072   |                 |                 |
+| temp_c                     |       16.9 |     1415.4 |          0.0022 |                 |
+| visib_sm                   |       19.3 |     1262   |                 |                 |
+| wx_rain                    |      178.7 |     8017.9 |          0.0071 |                 |
+| wx_ts                      |       42.8 |     4275.1 |          0.0024 |          0.0422 |
 
 ## Ablation — test AUC when a feature group is removed
 
 | variant                  |   n_features |    auc |   logloss |   brier |     mae |
 |:-------------------------|-------------:|-------:|----------:|--------:|--------:|
-| full                     |           38 | 0.6857 |    0.3933 |  0.1191 |  10.96  |
-| no_weather               |           24 | 0.6876 |    0.3939 |  0.1192 | nan     |
-| no_rolling               |           32 | 0.6655 |    0.4045 |  0.1231 | nan     |
-| no_inbound               |           33 | 0.6663 |    0.3995 |  0.1209 |  11.057 |
-| no_weather_no_rolling    |           18 | 0.6595 |    0.4341 |  0.133  | nan     |
-| calendar+congestion only |            9 | 0.5473 |    0.454  |  0.1384 | nan     |
+| full                     |           38 | 0.6986 |    0.4555 |  0.1442 |  12.897 |
+| no_weather               |           24 | 0.6928 |    0.4541 |  0.1436 | nan     |
+| no_rolling               |           32 | 0.6741 |    0.4636 |  0.1468 | nan     |
+| no_inbound               |           33 | 0.6804 |    0.4659 |  0.1478 |  12.903 |
+| no_weather_no_rolling    |           18 | 0.6517 |    0.4809 |  0.1539 | nan     |
+| calendar+congestion only |            9 | 0.557  |    0.5049 |  0.1622 | nan     |
 
-`mae` is fitted only for `full` and `no_inbound` (the two variants the inbound decision compares). **Leak rule for the inbound block:** link *existence* is rebuilt from scheduled departure times (`rotations --events sched`, so the pairing cannot depend on the label), and the link's *values* are gated at scheduled − 2 h — an inbound that went on blocks after that cutoff counts as unknown, exactly as it would at scoring time. **The ship decision is made at masked coverage:** every row here was trained and tested with `--inbound-dropout 0.25` applied to all three splits (inbound_known rate 0.2788 on test vs 0.3747 in the parquet), i.e. at the coverage deployment actually has, not the coverage the backfill has. The rows above are scored at the train-time test mask (seed 0 + 2); because one mask draw is itself a source of variance, the decision is taken on the mean over 5 independent test masks of the same two fitted models: ΔAUC 0.01864, ΔMAE -0.10002 min (full − no_inbound); 95 % CI on ΔAUC at test seed 0 [0.01481, 0.025]. Gated in `scripts/inbound_gate.py`.
+`mae` is fitted only for `full` and `no_inbound` (the two variants the inbound decision compares). **Leak rule for the inbound block:** link *existence* is rebuilt from scheduled departure times (`rotations --events sched`, so the pairing cannot depend on the label), and the link's *values* are gated at scheduled − 2 h — an inbound that went on blocks after that cutoff counts as unknown, exactly as it would at scoring time. **The ship decision is made at masked coverage:** every row here was trained and tested with `--inbound-dropout 0.25` applied to all three splits (inbound_known rate 0.2684 on test vs 0.3581 in the parquet), i.e. at the coverage deployment actually has, not the coverage the backfill has. The rows above are scored at the train-time test mask (seed 0 + 2); because one mask draw is itself a source of variance, the decision is taken on the mean over 5 independent test masks of the same two fitted models: ΔAUC 0.01688, ΔMAE -0.00636 min (full − no_inbound); 95 % CI on ΔAUC at test seed 0 [0.01184, 0.01995]. Gated in `scripts/inbound_gate.py`.
 
 <!-- interpretation: hand-written, preserved by train.py -->
 ## Interpretation (hand-written, 2026-08-17; update 2026-10-29)
