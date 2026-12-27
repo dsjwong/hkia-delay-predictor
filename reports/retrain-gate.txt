@@ -1,12 +1,12 @@
-retrain gate on test window 2026-11-12..2026-12-13 (n=13378): candidate be592e0@2026-12-13T17:42:08+00:00 vs current e2c2178@2026-11-22T11:25:36+00:00 (current calibrator: calibrator_delayed15.json)
-  AUC     0.6986 vs 0.6971
-  MAE     12.897 vs 13.171
-  logloss 0.4498 vs 0.4515
-  day-ahead as-of 2026-12-06..2026-12-12 (n=3042): AUC 0.6526 vs 0.6490, logloss 0.5599 vs 0.5632, MAE 17.995 vs 17.937
-  pass R1: ΔAUC +0.0015, 95 % CI lower bound -0.0018 (need > -0.01)
-  pass R2: ΔMAE -0.274 min, 95 % CI upper bound -0.234 (need < 0.3)
-  pass R3: Δlog loss -0.0017, 95 % CI upper bound -0.0001 (need < 0.01)
-  pass R5: no-inbound rows (n=9787): mean P 0.229 vs observed 0.216, bias +0.013 (need |bias| < 0.03); shipped model 0.236
-  pass R6: day-ahead as-of, 2026-12-06..2026-12-12 (n=3042): ΔAUC +0.0037 [-0.0028, +0.0099], Δlog loss -0.0034 [-0.0063, -0.0003], ΔMAE +0.058 min (blocks only if the AUC CI is entirely < 0 or the log loss CI entirely > 0)
-  pass R4: 13378 test rows, links 'sched', dropout 0.25, same features
+retrain gate on test window 2026-11-24..2026-12-27 (n=14797): candidate af094b7@2026-12-27T10:17:08+00:00 vs current be592e0@2026-12-13T17:42:08+00:00 (current calibrator: calibrator_delayed15.json)
+  AUC     0.6800 vs 0.6774
+  MAE     13.871 vs 14.200
+  logloss 0.4736 vs 0.4791
+  day-ahead as-of 2026-12-20..2026-12-26 (n=3285): AUC 0.6102 vs 0.6057, logloss 0.5035 vs 0.5132, MAE 16.223 vs 17.471
+  pass R1: ΔAUC +0.0025, 95 % CI lower bound +0.0002 (need > -0.01)
+  pass R2: ΔMAE -0.329 min, 95 % CI upper bound -0.295 (need < 0.3)
+  pass R3: Δlog loss -0.0055, 95 % CI upper bound -0.0039 (need < 0.01)
+  pass R5: no-inbound rows (n=11001): mean P 0.227 vs observed 0.229, bias -0.001 (need |bias| < 0.03); shipped model 0.256
+  pass R6: day-ahead as-of, 2026-12-20..2026-12-26 (n=3285): ΔAUC +0.0045 [-0.0024, +0.0111], Δlog loss -0.0097 [-0.0148, -0.0045], ΔMAE -1.248 min (blocks only if the AUC CI is entirely < 0 or the log loss CI entirely > 0)
+  pass R4: 14797 test rows, links 'sched', dropout 0.25, same features
 SHIP
